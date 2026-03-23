@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบแจ้งใบสั่งงาน - เพื่อนแอร์ เซอร์วิส</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        :root {
+            --bg-color: #eef5f9; /* สีพื้นหลังฟ้าอ่อนแบบสบายตา */
+            --card-bg: #ffffff;
+            --accent-soft: #fff9c4; /* เหลืองอ่อนพาสเทล */
+            --soft-red: #e53935; /* แดงที่ดูนุ่มนวลขึ้น */
+            --input-border: #cfd8dc; /* เส้นขอบสีอ่อนสบายตา */
+            --focus-blue: #81d4fa; /* สีฟ้าเมื่อกดเลือกช่อง */
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: var(--bg-color);
+            color: #263238;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            background: var(--card-bg);
+            max-width: 650px;
+            width: 100%;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.05);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--accent-soft);
+            padding-bottom: 20px;
+        }
+
+        .header h1 { color: var(--soft-red); margin: 0; font-size: 28px; font-weight: 700; }
+        .header h2 { font-size: 18px; color: #546e7a; margin-top: 5px; }
+
+        .section-title {
+            background: var(--accent-soft);
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-weight: 700;
+            margin: 25px 0 15px 0;
+            display: inline-block;
+            font-size: 16px;
+            color: #455a64;
+        }
+
+        .form-group { margin-bottom: 20px; }
+        
+        label { 
+            display: block; 
+            margin-bottom: 8px; 
+            font-weight: 700; 
+            font-size: 16px; 
+            color: #37474f;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1.5px solid var(--input-border);
+            border-radius: 10px;
+            font-family: 'Sarabun', sans-serif;
+            font-size: 15px;
+            color: #000;
+            box-sizing: border-box;
+            background-color: #fafafa; /* สีขาวนวลสบายตา */
+            transition: all 0.2s ease;
+        }
+
+        /* เมื่อกำลังพิมพ์ (Focus) - เปลี่ยนเป็นสีฟ้าอ่อนสบายตา */
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--focus-blue);
+            background-color: #ffffff;
+            box-shadow: 0 0 8px rgba(129, 212, 250, 0.3);
+        }
+
+        ::placeholder { color: #90a4ae; font-size: 14px; }
+
+        .btn-submit {
+            background-color: var(--soft-red);
+            color: white;
+            border: none;
+            padding: 18px;
+            width: 100%;
+            border-radius: 12px;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: 0.3s;
+        }
+
+        .btn-submit:hover {
+            background-color: #c62828;
+            box-shadow: 0 4px 15px rgba(229, 57, 53, 0.3);
+        }
+
+        @media (max-width: 600px) {
+            .container { padding: 20px; }
+            .header h1 { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>ระบบแจ้งใบสั่งงาน</h1>
+        <h2>ร้านเพื่อนแอร์ เซอร์วิส</h2>
+    </div>
+
+    <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
+
+    <form id="jobForm" action="https://docs.google.com/forms/d/e/12QZxAAB10KNea0w3Apd80eV85yBU4aTTAq1wxJ1hcWY/formResponse" method="post" target="hidden_iframe">
+        
+        <div class="form-group">
+            <label>1. วันที่</label>
+            <input type="date" name="entry.1128789769" required>
+        </div>
+
+        <div class="form-group">
+            <label>2. เลขที่ใบงาน</label>
+            <input type="number" name="entry.218670040" placeholder="กรอกตัวเลขใบงาน" required>
+        </div>
+
+        <div class="section-title">👤 ข้อมูลลูกค้า</div>
+
+        <div class="form-group">
+            <label>3. รหัสลูกค้า</label>
+            <input type="number" name="entry.758944483" placeholder="ตัวเลขเท่านั้น" required>
+        </div>
+
+        <div class="form-group">
+            <label>4. ชื่อลูกค้า</label>
+            <input type="text" name="entry.1624629150" placeholder="ระบุชื่อ-นามสกุล" required>
+        </div>
+
+        <div class="form-group">
+            <label>5. ที่อยู่</label>
+            <input type="text" name="entry.398705201" placeholder="ระบุที่อยู่จัดส่งงาน" required>
+        </div>
+
+        <div class="form-group">
+            <label>6. เบอร์ติดต่อ</label>
+            <input type="number" name="entry.1533582114" placeholder="ระบุเบอร์โทรศัพท์" required>
+        </div>
+
+        <div class="form-group">
+            <label>7. จุดสังเกต</label>
+            <input type="text" name="entry.1070990266" placeholder="เช่น ใกล้ รพ. หรือ ตรงข้ามเซเว่น">
+        </div>
+
+        <div class="form-group">
+            <label>8. แผนที่ (Google Maps Link)</label>
+            <input type="url" name="entry.767209134" placeholder="คัดลอกลิงก์ Google Maps มาวาง">
+        </div>
+
+        <div class="section-title">🔧 ข้อมูลงาน</div>
+
+        <div class="form-group">
+            <label>9. ลักษณะงาน</label>
+            <select name="entry.1784737966" required>
+                <option value="" disabled selected>-- เลือกรายการ --</option>
+                <option value="งานใหม่">งานใหม่</option>
+                <option value="งานต่อเนื่อง">งานต่อเนื่อง</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>10. ประเภทงาน</label>
+            <select name="entry.308858823" required>
+                <option value="" disabled selected>-- เลือกประเภท --</option>
+                <option value="ติดตั้ง">ติดตั้ง</option>
+                <option value="ล้าง">ล้าง</option>
+                <option value="ย้าย+ติดตั้ง">ย้าย+ติดตั้ง</option>
+                <option value="ตรวจเช็ด/ซ่อม">ตรวจเช็ด/ซ่อม</option>
+                <option value="ย้าย">ย้าย</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>11. อาการที่แจ้ง</label>
+            <textarea name="entry.950712489" rows="2" placeholder="ระบุอาการเบื้องต้น"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>12. สิ่งที่ต้องทำ</label>
+            <textarea name="entry.1516100625" rows="2" placeholder="ระบุรายละเอียดงานที่ช่างต้องทำ"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>13. ชนิดสินค้า</label>
+            <select name="entry.1459125074">
+                <option value="ติดผนัง">ติดผนัง</option>
+                <option value="แขวนฝ้า">แขวนฝ้า</option>
+                <option value="4 ทิศทาง">4 ทิศทาง</option>
+                <option value="ฝ้งฝ้า">ฝ้งฝ้า</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>14. ขนาดบีทียู</label>
+            <input type="number" name="entry.1551230162" placeholder="เช่น 9000, 12000">
+        </div>
+
+        <div class="form-group">
+            <label>15. ระบบน้ำยา</label>
+            <select name="entry.2094232680">
+                <option value="R-32">R-32</option>
+                <option value="R-410A">R-410A</option>
+                <option value="R-22">R-22</option>
+                <option value="อื่นๆ..">อื่นๆ..</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>16. ทีมช่างรับผิดชอบ</label>
+            <select name="entry.1968148182">
+                <option value="ทีม 1">ทีม 1</option>
+                <option value="ทีม 2">ทีม 2</option>
+                <option value="ทีม 3">ทีม 3</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn-submit">💾 บันทึกข้อมูลใบสั่งงาน</button>
+    </form>
+</div>
+
+<script>
+    const form = document.getElementById('jobForm');
+    
+    function playSuccessSound() {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(1200, audioCtx.currentTime);
+        oscillator.frequency.exponentialRampToValueAtTime(1800, audioCtx.currentTime + 0.05);
+        gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        oscillator.start();
+        oscillator.stop(audioCtx.currentTime + 0.3);
+    }
+
+    form.addEventListener('submit', function() {
+        Swal.fire({
+            title: 'กำลังส่งข้อมูล...',
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            willOpen: () => { Swal.showLoading() }
+        });
+
+        setTimeout(() => {
+            playSuccessSound();
+            Swal.fire({
+                icon: 'success',
+                title: 'สำเร็จ!',
+                text: 'บันทึกข้อมูลเรียบร้อยแล้ว',
+                confirmButtonColor: '#e53935',
+                timer: 2000,
+                timerProgressBar: true
+            }).then(() => {
+                form.reset();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        }, 500); 
+    });
+</script>
+
+</body>
+</html>
