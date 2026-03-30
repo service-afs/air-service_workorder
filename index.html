@@ -3,285 +3,702 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ระบบแจ้งใบสั่งงาน - เพื่อนแอร์ เซอร์วิส</title>
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap" rel="stylesheet">
+    <title>บันทึกข้อมูลลูกค้า - Airfriend Service</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
+    <!-- FontAwesome (Icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Prompt -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fef2f2',
+                            100: '#fee2e2',
+                            500: '#ef4444',
+                            600: '#dc2626',
+                            700: '#b91c1c',
+                            900: '#7f1d1d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
     <style>
-        :root {
-            --bg-color: #eef5f9; /* สีพื้นหลังฟ้าอ่อนแบบสบายตา */
-            --card-bg: #ffffff;
-            --accent-soft: #fff9c4; /* เหลืองอ่อนพาสเทล */
-            --soft-red: #e53935; /* แดงที่ดูนุ่มนวลขึ้น */
-            --input-border: #cfd8dc; /* เส้นขอบสีอ่อนสบายตา */
-            --focus-blue: #81d4fa; /* สีฟ้าเมื่อกดเลือกช่อง */
-        }
-
-        body {
-            font-family: 'Sarabun', sans-serif;
-            background-color: var(--bg-color);
-            color: #263238;
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-        }
-
-        .container {
-            background: var(--card-bg);
-            max-width: 650px;
-            width: 100%;
-            padding: 40px;
-            border-radius: 20px;
-            box-shadow: 0 8px 30px rgba(0,0,0,0.05);
-        }
-
-        .header {
-            text-align: center;
-            margin-bottom: 30px;
-            border-bottom: 2px solid var(--accent-soft);
-            padding-bottom: 20px;
-        }
-
-        .header h1 { color: var(--soft-red); margin: 0; font-size: 28px; font-weight: 700; }
-        .header h2 { font-size: 18px; color: #546e7a; margin-top: 5px; }
-
-        .section-title {
-            background: var(--accent-soft);
-            padding: 8px 15px;
-            border-radius: 8px;
-            font-weight: 700;
-            margin: 25px 0 15px 0;
-            display: inline-block;
-            font-size: 16px;
-            color: #455a64;
-        }
-
-        .form-group { margin-bottom: 20px; }
+        body { font-family: 'Prompt', sans-serif; background-color: #f3f4f6; }
+        .required-marker::after { content: " *"; color: #ef4444; }
         
-        label { 
-            display: block; 
-            margin-bottom: 8px; 
-            font-weight: 700; 
-            font-size: 16px; 
-            color: #37474f;
-        }
-
-        input, select, textarea {
+        /* CSS สำหรับข้อความวิ่ง */
+        .marquee-container {
+            overflow: hidden;
+            white-space: nowrap;
             width: 100%;
-            padding: 12px 15px;
-            border: 1.5px solid var(--input-border);
-            border-radius: 10px;
-            font-family: 'Sarabun', sans-serif;
-            font-size: 15px;
-            color: #000;
-            box-sizing: border-box;
-            background-color: #fafafa; /* สีขาวนวลสบายตา */
-            transition: all 0.2s ease;
         }
-
-        /* เมื่อกำลังพิมพ์ (Focus) - เปลี่ยนเป็นสีฟ้าอ่อนสบายตา */
-        input:focus, select:focus, textarea:focus {
-            outline: none;
-            border-color: var(--focus-blue);
-            background-color: #ffffff;
-            box-shadow: 0 0 8px rgba(129, 212, 250, 0.3);
+        .animate-marquee {
+            display: inline-block;
+            padding-left: 100%;
+            animation: marquee 25s linear infinite;
         }
-
-        ::placeholder { color: #90a4ae; font-size: 14px; }
-
-        .btn-submit {
-            background-color: var(--soft-red);
-            color: white;
-            border: none;
-            padding: 18px;
-            width: 100%;
-            border-radius: 12px;
-            font-size: 20px;
-            font-weight: 700;
-            cursor: pointer;
-            margin-top: 20px;
-            transition: 0.3s;
-        }
-
-        .btn-submit:hover {
-            background-color: #c62828;
-            box-shadow: 0 4px 15px rgba(229, 57, 53, 0.3);
-        }
-
-        @media (max-width: 600px) {
-            .container { padding: 20px; }
-            .header h1 { font-size: 24px; }
+        @keyframes marquee {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-100%, 0); }
         }
     </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col">
 
-<div class="container">
-    <div class="header">
-        <h1>ระบบแจ้งใบสั่งงาน</h1>
-        <h2>ร้านเพื่อนแอร์ เซอร์วิส</h2>
+    <!-- เสียงแจ้งเตือน (Ting) -->
+    <audio id="successSound" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" preload="auto"></audio>
+
+    <!-- Header -->
+    <header class="bg-brand-700 text-white shadow-lg">
+        <div class="max-w-5xl mx-auto px-4 py-6 flex items-center justify-center md:justify-start gap-4">
+            <div class="bg-white text-brand-700 p-3 rounded-full shadow-md">
+                <i class="fa-solid fa-snowflake text-2xl"></i>
+            </div>
+            <div>
+                <h1 class="text-2xl font-bold">Airfriend Service Narathiwat</h1>
+                <p class="text-brand-100 text-sm">ระบบบันทึกข้อมูลลูกค้า (Customer Registration System)</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- ข้อความวิ่ง (Marquee Announcement) -->
+    <div class="bg-brand-900 text-brand-50 py-2 text-sm shadow-md flex items-center border-b-2 border-brand-500 relative overflow-hidden">
+        <div class="marquee-container flex-grow">
+            <div class="animate-marquee tracking-wide" id="marqueeText">
+                <i class="fa-solid fa-bullhorn text-yellow-300 mr-2"></i> ยินดีต้อนรับสู่ระบบบันทึกข้อมูลลูกค้า Airfriend Service Narathiwat | กรุณาตรวจสอบข้อมูลและที่อยู่ให้ถูกต้องครบถ้วนก่อนทำการบันทึกทุกครั้ง เพื่อความรวดเร็วในการให้บริการ | มั่นใจ ปลอดภัย บริการประทับใจ
+            </div>
+        </div>
+        <!-- ปุ่มฟันเฟืองสำหรับแก้ไขข้อความวิ่ง -->
+        <button type="button" onclick="editMarquee()" class="px-4 text-brand-300 hover:text-white transition-colors border-l border-brand-700 ml-2 cursor-pointer z-10 bg-brand-900 absolute right-0 h-full" title="แก้ไขข้อความวิ่ง (Admin)">
+            <i class="fa-solid fa-gear"></i>
+        </button>
     </div>
 
-    <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
+    <!-- Main Content -->
+    <main class="flex-grow max-w-5xl mx-auto px-4 py-8 w-full">
+        <div class="bg-white rounded-xl shadow-md overflow-hidden border-t-4 border-brand-600">
+            <div class="px-6 py-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
+                <h2 id="formTitle" class="text-lg font-semibold text-gray-800"><i class="fa-solid fa-user-plus mr-2 text-brand-600"></i> ฟอร์มเพิ่มข้อมูลลูกค้าใหม่</h2>
+            </div>
+            
+            <form id="customerForm" onsubmit="handleFormSubmit(event)" class="p-6">
+                <!-- ฟิลด์ซ่อนสำหรับระบุสถานะ เพิ่ม/แก้ไข -->
+                <input type="hidden" id="formAction" name="action" value="add">
+                <input type="hidden" id="rowNumber" name="rowNumber" value="">
+                
+                <!-- ส่วนที่ 1: ข้อมูลทั่วไป -->
+                <h3 class="text-md font-medium text-brand-700 mb-4 border-b pb-2">ข้อมูลทั่วไป</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1 required-marker">รหัสลูกค้า</label>
+                        <input type="text" name="customerId" value="CTM-" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all placeholder-gray-400" placeholder="เช่น CTM-A0001">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1 required-marker">ประเภทลูกค้า</label>
+                        <select name="customerType" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all bg-white">
+                            <option value="normal">Normal (ลูกค้าทั่วไป/ร้านค้า)</option>
+                            <option value="vip">VIP (บริษัท/หน่วยงาน)</option>
+                        </select>
+                    </div>
+                    
+                    <!-- จัดกลุ่ม คำนำหน้า, ชื่อ, นามสกุล ให้อยู่แถวเดียวกัน และปรับขนาดช่องให้สมดุล -->
+                    <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-8 gap-4">
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-1 required-marker">คำนำหน้า</label>
+                            <select name="prefix" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all bg-white">
+                                <option value="คุณ">คุณ</option>
+                                <option value="นาย">นาย</option>
+                                <option value="นาง">นาง</option>
+                                <option value="นางสาว">นางสาว</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-3">
+                            <label class="block text-sm font-medium text-gray-700 mb-1 required-marker">ชื่อ</label>
+                            <input type="text" name="firstName" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none transition-all">
+                        </div>
+                        <div class="md:col-span-3">
+                            <label class="block text-sm font-medium text-gray-700 mb-1 required-marker">นามสกุล</label>
+                            <input type="text" name="lastName" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none transition-all">
+                        </div>
+                    </div>
 
-    <form id="jobForm" action="https://docs.google.com/forms/d/e/1FAIpQLSckYdXRSDBS5_qPwxjuEtJugeMf0398qa7DZxICCJXLFpx5rQ/formResponse" method="post" target="hidden_iframe">
-        
-        <div class="form-group">
-            <label>1. วันที่</label>
-            <input type="date" name="entry.1128789769" required>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1 required-marker">เบอร์โทรศัพท์ (10 หลัก)</label>
+                        <input type="text" name="phone" id="phoneInput" required maxlength="12" placeholder="08X-XXX-XXXX" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none transition-all text-gray-800 tracking-wider">
+                        <p class="text-xs text-gray-500 mt-1">ระบบจะใส่เครื่องหมาย - ให้อัตโนมัติ</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">อีเมล</label>
+                        <input type="email" name="email" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none transition-all" placeholder="example@email.com">
+                    </div>
+                </div>
+
+                <!-- ส่วนที่ 2: ข้อมูลที่อยู่ -->
+                <h3 class="text-md font-medium text-brand-700 mb-4 border-b pb-2 mt-8">ข้อมูลที่อยู่</h3>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                    <div class="md:col-span-1">
+                        <label class="block text-sm font-medium text-gray-700 mb-1 required-marker">เลขที่</label>
+                        <input type="text" name="houseNo" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none transition-all">
+                    </div>
+                    <div class="md:col-span-1">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">อาคาร/หมู่บ้าน</label>
+                        <input type="text" name="building" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none transition-all">
+                    </div>
+                    <div class="md:col-span-1">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">ซอย/ตรอก</label>
+                        <input type="text" name="soi" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none transition-all">
+                    </div>
+                    <div class="md:col-span-1">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">ถนน</label>
+                        <input type="text" name="road" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none transition-all">
+                    </div>
+                    
+                    <!-- ส่วนเลือกจังหวัด อำเภอ ตำบล -->
+                    <div class="md:col-span-1">
+                        <label class="block text-sm font-medium text-gray-700 mb-1 required-marker">จังหวัด</label>
+                        <select id="province" name="province" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none transition-all bg-white"></select>
+                    </div>
+                    <div class="md:col-span-1 border-l pl-4 md:border-l-0 md:pl-0">
+                        <label class="block text-sm font-medium text-gray-700 mb-1 required-marker">อำเภอ</label>
+                        <select id="district" name="district" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none transition-all bg-white"></select>
+                    </div>
+                    <div class="md:col-span-1 border-l pl-4 md:border-l-0 md:pl-0">
+                        <label class="block text-sm font-medium text-gray-700 mb-1 required-marker">ตำบล</label>
+                        <select id="subdistrict" name="subdistrict" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none transition-all bg-white"></select>
+                    </div>
+                    <div class="md:col-span-1 border-l pl-4 md:border-l-0 md:pl-0">
+                        <label class="block text-sm font-medium text-gray-700 mb-1 required-marker">รหัสไปรษณีย์</label>
+                        <input type="text" id="zipcode" name="zipcode" required readonly class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-600 focus:outline-none cursor-not-allowed">
+                    </div>
+                </div>
+
+                <!-- ส่วนที่ 3: แผนที่และอื่นๆ -->
+                <h3 class="text-md font-medium text-brand-700 mb-4 border-b pb-2 mt-8">ข้อมูลเพิ่มเติม</h3>
+                <div class="grid grid-cols-1 gap-4 mb-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">ลิงก์ Google Maps <span class="text-gray-400 font-normal text-xs">(แชร์ลิงก์จากแผนที่)</span></label>
+                        <div class="flex gap-2">
+                            <input type="url" name="mapLink" class="flex-grow px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none transition-all" placeholder="https://maps.app.goo.gl/...">
+                            <button type="button" onclick="window.open('https://www.google.com/maps/', '_blank')" class="bg-blue-100 hover:bg-blue-200 text-blue-700 px-4 py-2 rounded-lg font-medium transition-colors flex items-center whitespace-nowrap">
+                                <i class="fa-solid fa-map-location-dot mr-2"></i> เปิด Maps
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">หมายเหตุ</label>
+                        <textarea name="notes" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none transition-all" placeholder="ระบุข้อมูลเพิ่มเติมเกี่ยวกับลูกค้าหรือสถานที่..."></textarea>
+                    </div>
+                </div>
+
+                <!-- ปุ่ม Submit และ ช่องค้นหา -->
+                <div class="mt-8 flex flex-col md:flex-row justify-between items-end md:items-center gap-4 border-t border-gray-200 pt-6">
+                    <!-- ส่วนค้นหา (ล่างซ้าย) -->
+                    <div class="w-full md:w-1/2 bg-gray-50 p-3 rounded-lg border border-gray-200">
+                        <label class="block text-xs font-medium text-gray-500 mb-1">ค้นหาข้อมูลลูกค้าเดิม</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="searchInput" placeholder="ค้นหา รหัส, ชื่อ, เบอร์, ที่อยู่..." class="flex-grow px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-all text-sm">
+                            <button type="button" onclick="performSearch()" id="searchBtn" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium shadow-sm transition-colors flex items-center whitespace-nowrap text-sm">
+                                <i class="fa-solid fa-search mr-2"></i> ค้นหา
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ปุ่มบันทึก (ล่างขวา) -->
+                    <div class="flex justify-end w-full md:w-auto mt-4 md:mt-0">
+                        <button type="reset" class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 mr-3 font-medium transition-colors">ล้างข้อมูล</button>
+                        <button type="submit" id="submitBtn" class="px-8 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-medium shadow-md transition-colors flex items-center">
+                            <i class="fa-solid fa-save mr-2"></i> บันทึกข้อมูล
+                        </button>
+                    </div>
+                </div>
+
+                <!-- พื้นที่แสดงผลการค้นหา (ซ่อนไว้เป็นค่าเริ่มต้น) -->
+                <div id="searchResultsArea" class="hidden mt-6 bg-white p-4 rounded-lg border border-blue-200 shadow-inner">
+                    <div class="flex justify-between items-center mb-3 border-b pb-2">
+                        <h4 class="font-medium text-blue-700"><i class="fa-solid fa-list-ul mr-2"></i>ผลการค้นหา</h4>
+                        <button type="button" onclick="closeSearch()" class="text-gray-400 hover:text-red-500 transition-colors"><i class="fa-solid fa-times-circle text-lg"></i></button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left text-gray-600">
+                            <thead class="text-xs text-gray-700 uppercase bg-gray-100 rounded-t-lg">
+                                <tr>
+                                    <th scope="col" class="px-4 py-2 rounded-tl-lg">รหัส</th>
+                                    <th scope="col" class="px-4 py-2">ชื่อ</th>
+                                    <th scope="col" class="px-4 py-2">นามสกุล</th>
+                                    <th scope="col" class="px-4 py-2">เบอร์โทรศัพท์</th>
+                                    <th scope="col" class="px-4 py-2">ที่อยู่</th>
+                                    <th scope="col" class="px-4 py-2 text-center rounded-tr-lg">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="searchResultsBody">
+                                <!-- ข้อมูลค้นหาจะถูกแทรกที่นี่ -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </form>
         </div>
+    </main>
 
-        <div class="form-group">
-            <label>2. เลขที่ใบงาน</label>
-            <input type="number" name="entry.218670040" placeholder="กรอกตัวเลขใบงาน" required>
-        </div>
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-gray-400 py-6 text-center text-sm mt-auto">
+        <p>copyright &copy; <span id="year"></span>, Airfriend Service Narathiwat. All rights reserved.</p>
+    </footer>
 
-        <div class="section-title">👤 ข้อมูลลูกค้า</div>
+    <!-- JavaScript สำหรับจัดการ Form, การตรวจสอบข้อมูล และ ฐานข้อมูลที่อยู่ -->
+    <script>
+        // เซ็ตปีปัจจุบันใน Footer
+        document.getElementById('year').textContent = new Date().getFullYear();
 
-        <div class="form-group">
-            <label>3. รหัสลูกค้า</label>
-            <input type="number" name="entry.758944483" placeholder="ตัวเลขเท่านั้น" required>
-        </div>
-
-        <div class="form-group">
-            <label>4. ชื่อลูกค้า</label>
-            <input type="text" name="entry.1624629150" placeholder="ระบุชื่อ-นามสกุล" required>
-        </div>
-
-        <div class="form-group">
-            <label>5. ที่อยู่</label>
-            <input type="text" name="entry.398705201" placeholder="ระบุที่อยู่จัดส่งงาน" required>
-        </div>
-
-        <div class="form-group">
-            <label>6. เบอร์ติดต่อ</label>
-            <input type="number" name="entry.1533582114" placeholder="ระบุเบอร์โทรศัพท์" required>
-        </div>
-
-        <div class="form-group">
-            <label>7. จุดสังเกต</label>
-            <input type="text" name="entry.1070990266" placeholder="เช่น ใกล้ รพ. หรือ ตรงข้ามเซเว่น">
-        </div>
-
-        <div class="form-group">
-            <label>8. แผนที่ (Google Maps Link)</label>
-            <input type="url" name="entry.767209134" placeholder="คัดลอกลิงก์ Google Maps มาวาง">
-        </div>
-
-        <div class="section-title">🔧 ข้อมูลงาน</div>
-
-        <div class="form-group">
-            <label>9. ลักษณะงาน</label>
-            <select name="entry.1784737966" required>
-                <option value="" disabled selected>-- เลือกรายการ --</option>
-                <option value="งานใหม่">งานใหม่</option>
-                <option value="งานต่อเนื่อง">งานต่อเนื่อง</option>
-            </select>
-        </div>
-
-        <div class="form-group">
-            <label>10. ประเภทงาน</label>
-            <select name="entry.308858823" required>
-                <option value="" disabled selected>-- เลือกประเภท --</option>
-                <option value="ติดตั้ง">ติดตั้ง</option>
-                <option value="ล้าง">ล้าง</option>
-                <option value="ย้าย+ติดตั้ง">ย้าย+ติดตั้ง</option>
-                <option value="ตรวจเช็ด/ซ่อม">ตรวจเช็ด/ซ่อม</option>
-                <option value="ย้าย">ย้าย</option>
-            </select>
-        </div>
-
-        <div class="form-group">
-            <label>11. อาการที่แจ้ง</label>
-            <textarea name="entry.950712489" rows="2" placeholder="ระบุอาการเบื้องต้น"></textarea>
-        </div>
-
-        <div class="form-group">
-            <label>12. สิ่งที่ต้องทำ</label>
-            <textarea name="entry.1516100625" rows="2" placeholder="ระบุรายละเอียดงานที่ช่างต้องทำ"></textarea>
-        </div>
-
-        <div class="form-group">
-            <label>13. ชนิดสินค้า</label>
-            <select name="entry.1459125074">
-                <option value="ติดผนัง">ติดผนัง</option>
-                <option value="แขวนฝ้า">แขวนฝ้า</option>
-                <option value="4 ทิศทาง">4 ทิศทาง</option>
-                <option value="ฝ้งฝ้า">ฝ้งฝ้า</option>
-            </select>
-        </div>
-
-        <div class="form-group">
-            <label>14. ขนาดบีทียู</label>
-            <input type="number" name="entry.1551230162" placeholder="เช่น 9000, 12000">
-        </div>
-
-        <div class="form-group">
-            <label>15. ระบบน้ำยา</label>
-            <select name="entry.2094232680">
-                <option value="R-32">R-32</option>
-                <option value="R-410A">R-410A</option>
-                <option value="R-22">R-22</option>
-                <option value="อื่นๆ..">อื่นๆ..</option>
-            </select>
-        </div>
-
-        <div class="form-group">
-            <label>16. ทีมช่างรับผิดชอบ</label>
-            <select name="entry.1968148182">
-                <option value="ทีม 1">ทีม 1</option>
-                <option value="ทีม 2">ทีม 2</option>
-                <option value="ทีม 3">ทีม 3</option>
-            </select>
-        </div>
-
-        <button type="submit" class="btn-submit">💾 บันทึกข้อมูลใบสั่งงาน</button>
-    </form>
-</div>
-
-<script>
-    const form = document.getElementById('jobForm');
-    
-    function playSuccessSound() {
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const oscillator = audioCtx.createOscillator();
-        const gainNode = audioCtx.createGain();
-        oscillator.type = 'sine';
-        oscillator.frequency.setValueAtTime(1200, audioCtx.currentTime);
-        oscillator.frequency.exponentialRampToValueAtTime(1800, audioCtx.currentTime + 0.05);
-        gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
-        gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
-        oscillator.connect(gainNode);
-        gainNode.connect(audioCtx.destination);
-        oscillator.start();
-        oscillator.stop(audioCtx.currentTime + 0.3);
-    }
-
-    form.addEventListener('submit', function() {
-        Swal.fire({
-            title: 'กำลังส่งข้อมูล...',
-            allowOutsideClick: false,
-            showConfirmButton: false,
-            willOpen: () => { Swal.showLoading() }
+        // 1. ระบบจัดรูปแบบเบอร์โทรศัพท์อัตโนมัติ (ใส่ขีด -)
+        const phoneInput = document.getElementById('phoneInput');
+        phoneInput.addEventListener('input', function (e) {
+            let x = e.target.value.replace(/\D/g, '').match(/(\d{0,3})(\d{0,3})(\d{0,4})/);
+            e.target.value = !x[2] ? x[1] : x[1] + '-' + x[2] + (x[3] ? '-' + x[3] : '');
         });
 
-        setTimeout(() => {
-            playSuccessSound();
-            Swal.fire({
-                icon: 'success',
-                title: 'สำเร็จ!',
-                text: 'บันทึกข้อมูลเรียบร้อยแล้ว',
-                confirmButtonColor: '#e53935',
-                timer: 2000,
-                timerProgressBar: true
-            }).then(() => {
-                form.reset();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            });
-        }, 500); 
-    });
-</script>
+        // 2. ฐานข้อมูลที่อยู่ Hardcode (4 จังหวัดชายแดนใต้)
+        // โครงสร้าง: { "ชื่อจังหวัด": { "ชื่ออำเภอ": ["ตำบล1", "ตำบล2"] } }
+        const locationData = {
+            "นราธิวาส": {
+                "เมืองนราธิวาส": ["บางนาค", "ลำภู", "มะนังตายอ", "กะลุวอ", "กะลุวอเหนือ", "โคกเคียน", "บางปอ"],
+                "ตากใบ": ["เจ๊ะเห", "ไพรวัน", "พร่อน", "ศาลาใหม่", "บางขุนทอง", "เกาะสะท้อน", "นานาค", "โฆษิต"],
+                "สุไหงโก-ลก": ["สุไหงโก-ลก", "ปาเสมัส", "มูโนะ", "ปูโยะ"],
+                "สุไหงปาดี": ["ปะลุรู", "สุไหงปาดี", "โต๊ะเด็ง", "หริ่ง", "กาวะ", "ริโก๋"],
+                "ระแงะ": ["ตันหยงมัส", "ตันหยงลิมอ", "บองอ", "กาลิซา", "บาโงสะโต", "เฉลิม", "มะรือโบตก"],
+                "รือเสาะ": ["รือเสาะ", "รือเสาะออก", "สาวอ", "สามัคคี", "บาตง", "ลาโละ", "โคกสะตอ", "สุวารี", "เรียง"],
+                "บาเจาะ": ["บาเจาะ", "ลุโบะสาวะ", "กาเยาะมาตี", "ปะลุกาสาเมาะ", "บาเระเหนือ", "บาเระใต้"],
+                "ยี่งอ": ["ยี่งอ", "จอเบาะ", "ลุโบะบือซา", "ลุโบะบายะ", "ตะปอเยาะ", "ละหาร"],
+                "แว้ง": ["แว้ง", "กายูคละ", "ฆอเลาะ", "โละจูด", "แม่ดง", "เอราวัณ"],
+                "สุคิริน": ["มาโมง", "สุคิริน", "เกียร์", "ภูเขาทอง", "ร่มไทร"],
+                "จะแนะ": ["จะแนะ", "ดุซงญอ", "ผดุงมาตร", "ช้างเผือก"],
+                "เจาะไอร้อง": ["จวบ", "บูกิต", "มะรือโบออก"],
+                "ศรีสาคร": ["ซากอ", "ตะมะยูง", "ศรีสาคร", "เชิงคีรี", "กาหลง", "ศรีบรรพต"]
+            },
+            "ยะลา": {
+                "เมืองยะลา": ["สะเตง", "บุดี", "ยุโป", "ลิดล", "รูสะมิแล", "เปาะเส้ง", "บันนังสาเรง", "ท่าสาป", "ลำใหม่", "หน้าถ้ำ", "ลำพะยา", "ตาเซะ", "สะเตงนอก"],
+                "เบตง": ["เบตง", "ยะรม", "ตาเนาะแมเราะ", "อัยเยอร์เวง", "ธารน้ำทิพย์"],
+                "บันนังสตา": ["บันนังสตา", "บาเจาะ", "ตาเนาะปูเต๊ะ", "ถ้ำทะลุ", "ตลิ่งชัน"],
+                "ธารโต": ["ธารโต", "บ้านแหร", "แม่หวาด", "คีรีเขต"],
+                "ยะหา": ["ยะหา", "ละแอ", "ปะแต", "บาโร๊ะ", "ตาชี", "บาโงยซิแน", "กาตอง"],
+                "รามัน": ["กายูบอเกาะ", "กาลูปัง", "กาลอ", "โกตาบารู", "เกะรอ", "จะกว๊ะ", "ท่าธง", "เนินงาม", "บาลอ", "บาโงย", "บือมัง", "ยะต๊ะ", "วังพญา", "อาซ่อง", "ตะโล๊ะหะลอ"],
+                "กาบัง": ["กาบัง", "บาละ"],
+                "กรงปินัง": ["กรงปินัง", "สะเอะ", "ห้วยกระทิง", "ปุโรง"]
+            },
+            "ปัตตานี": {
+                "เมืองปัตตานี": ["สะบารัง", "อาเนาะรู", "จะบังติกอ", "บานา", "ตันหยงลุโละ", "คลองมานิง", "กะมิยอ", "บาราโหม", "ปะกาฮะรัง", "รูสะมิแล", "ตะลุโบะ", "บาราเฮาะ", "ปุยุด"],
+                "โคกโพธิ์": ["โคกโพธิ์", "มะกรูด", "บางโกรก", "ป่าบอน", "ทรายขาว", "นาประดู่", "ปากล่อ", "ทุ่งพลา", "ท่าเรือ", "ช้างให้ตก", "ควนโนรี", "นาเกตุ"],
+                "หนองจิก": ["ตุยง", "เขาตูม", "ท่ากำชำ", "บ่อทอง", "บางเขา", "บางตาวา", "ปุโละปุโย", "คอลอตันหยง", "ดอนรัก", "ดาโต๊ะ", "ลิปะสะโง", "ยาบี"],
+                "ปะนาเระ": ["ปะนาเระ", "ท่าข้าม", "บ้านนอก", "ดอน", "ควน", "ท่าน้ำ", "คอกกระบือ", "พ่อมิ่ง", "บ้านกลาง", "น้ำบ่อ"],
+                "มายอ": ["มายอ", "ตรัง", "กระหวะ", "ลุโบะยิไร", "ลางา", "กระโด", "ถนน", "ปะโด", "สาคอบน", "สาคอใต้", "สิริ่ง", "ปานัน", "เกาะจัน"],
+                "ทุ่งยางแดง": ["ตะโละแมะนา", "พิเทน", "น้ำดำ", "ปากู"],
+                "สายบุรี": ["ตะลุบัน", "ตะบิ้ง", "ปะเสยะวอ", "บางเก่า", "บือเระ", "เตราะบอน", "กะดุนง", "ละหาร", "มะนังดาลำ", "ทุ่งคล้า", "แป้น"],
+                "ไม้แก่น": ["ไทรทอง", "ไม้แก่น", "ตะโละไกรทอง", "ดอนทราย"],
+                "ยะหริ่ง": ["ยะหริ่ง", "หนองแรต", "ตอหลัง", "ตาแกะ", "บาลอย", "ตันหยงดาลำ", "แหลมโพธิ์", "มะนังยง", "ราตาปันยัง", "ตะโละ", "สาบัน", "บางปู"],
+                "ยะรัง": ["ยะรัง", "สะดาวา", "ประจัน", "สระนางมโนราห์", "พิตูมุดี", "เมาะมาวี", "เขาตูม", "คลองใหม่", "กอลำ", "กระโด", "ระแว้ง"],
+                "แม่ลาน": ["แม่ลาน", "ม่วงเตี้ย", "ป่าไร่"],
+                "กะพ้อ": ["กะรุบี", "ตะโละดือรามัน", "ปล่องหอย"]
+            },
+            "สงขลา": {
+                "เมืองสงขลา": ["บ่อยาง", "เขารูปช้าง", "เกาะแต้ว", "พะวง", "ทุ่งหวัง", "เกาะยอ"],
+                "หาดใหญ่": ["หาดใหญ่", "ควนลัง", "คอหงส์", "ควนเนียง", "ทุ่งใหญ่", "ทุ่งตำเสา", "ท่าข้าม", "น้ำน้อย", "บ้านพรุ", "ฉลุง", "คลองอู่ตะเภา", "คลองแห"],
+                "จะนะ": ["บ้านนา", "ป่าชิง", "สะพานไม้แก่น", "สะกอม", "นาหว้า", "นาทับ", "น้ำขาว", "ขุนตัดหวาย", "ท่าหมอไทร", "จะโหนง", "คู", "แค", "ตลิ่งชัน", "ป่าชิง"],
+                "เทพา": ["เทพา", "ปากบาง", "เกาะสะบ้า", "ลำไพล", "ท่าม่วง", "วังใหญ่", "สะกอม"],
+                "นาทวี": ["นาทวี", "ฉาง", "นาหมอศรี", "คลองทราย", "ปลักหนู", "ท่าประดู่", "สะท้อน", "ทับช้าง", "ประกอบ", "คลองกวาง"],
+                "สะบ้าย้อย": ["สะบ้าย้อย", "ทุ่งพอ", "เปียน", "บ้านโหนด", "จะแหน", "คูหา", "เขาแดง", "บาโหย", "ธารคีรี"]
+                // หมายเหตุ: ตัดทอนอำเภอของสงขลาบางส่วนเพื่อให้โค้ดกระชับ นำเฉพาะอำเภอหลักและรอยต่อมาใส่
+            }
+        };
 
+        // ฐานข้อมูลรหัสไปรษณีย์
+        const zipCodeData = {
+            "นราธิวาส": {
+                "เมืองนราธิวาส": "96000", "ตากใบ": "96110", "สุไหงโก-ลก": "96120", "สุไหงปาดี": "96140", "ระแงะ": "96130", "รือเสาะ": "96150", "บาเจาะ": "96170", "ยี่งอ": "96180", "แว้ง": "96160", "สุคิริน": "96190", "จะแนะ": "96220", "เจาะไอร้อง": "96210", "ศรีสาคร": "96200"
+            },
+            "ยะลา": {
+                "เมืองยะลา": "95000", "เบตง": "95110", "บันนังสตา": "95130", "ธารโต": "95150", "ยะหา": "95120", "รามัน": "95140", "กาบัง": "95120", "กรงปินัง": "95000"
+            },
+            "ปัตตานี": {
+                "เมืองปัตตานี": "94000", "โคกโพธิ์": "94120", "หนองจิก": "94170", "ปะนาเระ": "94130", "มายอ": "94140", "ทุ่งยางแดง": "94140", "สายบุรี": "94110", "ไม้แก่น": "94220", "ยะหริ่ง": "94150", "ยะรัง": "94160", "แม่ลาน": "94180", "กะพ้อ": "94230"
+            },
+            "สงขลา": {
+                "เมืองสงขลา": "90000", "หาดใหญ่": "90110", "จะนะ": "90130", "เทพา": "90150", "นาทวี": "90160", "สะบ้าย้อย": "90210"
+            }
+        };
+
+        const provinceSelect = document.getElementById('province');
+        const districtSelect = document.getElementById('district');
+        const subdistrictSelect = document.getElementById('subdistrict');
+        const zipcodeInput = document.getElementById('zipcode');
+
+        // ฟังก์ชันสร้าง Dropdown จังหวัด
+        function initProvinces() {
+            provinceSelect.innerHTML = '<option value="">-- เลือกจังหวัด --</option>';
+            for (let province in locationData) {
+                let option = document.createElement('option');
+                option.value = province;
+                option.textContent = province;
+                provinceSelect.appendChild(option);
+            }
+            // กำหนดค่าเริ่มต้นเป็น "นราธิวาส"
+            provinceSelect.value = "นราธิวาส";
+            updateDistricts(); // เรียกให้อัปเดตอำเภอของนราธิวาส
+        }
+
+        // ฟังก์ชันอัปเดตอำเภอเมื่อเปลี่ยนจังหวัด
+        function updateDistricts() {
+            const selectedProvince = provinceSelect.value;
+            districtSelect.innerHTML = '<option value="">-- เลือกอำเภอ --</option>';
+            subdistrictSelect.innerHTML = '<option value="">-- เลือกตำบล --</option>'; // เคลียร์ตำบลด้วย
+
+            if (selectedProvince && locationData[selectedProvince]) {
+                for (let district in locationData[selectedProvince]) {
+                    let option = document.createElement('option');
+                    option.value = district;
+                    option.textContent = district;
+                    districtSelect.appendChild(option);
+                }
+            }
+        }
+
+        // ฟังก์ชันอัปเดตตำบลเมื่อเปลี่ยนอำเภอ
+        function updateSubdistricts() {
+            const selectedProvince = provinceSelect.value;
+            const selectedDistrict = districtSelect.value;
+            subdistrictSelect.innerHTML = '<option value="">-- เลือกตำบล --</option>';
+            zipcodeInput.value = ''; // เคลียร์รหัสไปรษณีย์
+
+            if (selectedProvince && selectedDistrict && locationData[selectedProvince][selectedDistrict]) {
+                const subdistricts = locationData[selectedProvince][selectedDistrict];
+                subdistricts.forEach(sub => {
+                    let option = document.createElement('option');
+                    option.value = sub;
+                    option.textContent = sub;
+                    subdistrictSelect.appendChild(option);
+                });
+
+                // อัปเดตรหัสไปรษณีย์อัตโนมัติ
+                if (zipCodeData[selectedProvince] && zipCodeData[selectedProvince][selectedDistrict]) {
+                    zipcodeInput.value = zipCodeData[selectedProvince][selectedDistrict];
+                }
+            }
+        }
+
+        // ผูก Event Listener
+        provinceSelect.addEventListener('change', updateDistricts);
+        districtSelect.addEventListener('change', updateSubdistricts);
+
+        // เรียกทำงานครั้งแรก
+        initProvinces();
+
+
+        // 3. ฟังก์ชัน Submit Form และ Google App Script
+        function handleFormSubmit(event) {
+            event.preventDefault(); // ป้องกันการรีเฟรชหน้าเว็บ
+
+            // ตรวจสอบเบอร์โทรว่าครบ 10 หลัก (รวมขีดเป็น 12 ตัวอักษร) หรือไม่
+            const phoneVal = document.getElementById('phoneInput').value;
+            if (phoneVal.length < 12) {
+                Swal.fire('ข้อมูลไม่ครบ', 'กรุณากรอกเบอร์โทรศัพท์ให้ครบ 10 หลัก', 'warning');
+                return;
+            }
+
+            const btn = document.getElementById('submitBtn');
+            const originalBtnHtml = btn.innerHTML;
+            
+            // เปลี่ยนสถานะปุ่มเป็นกำลังโหลด
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> กำลังบันทึก...';
+            btn.disabled = true;
+            btn.classList.add('opacity-75', 'cursor-not-allowed');
+
+            // ดึงข้อมูลฟอร์ม
+            const form = document.getElementById('customerForm');
+            const formData = new FormData(form);
+            const formObj = Object.fromEntries(formData.entries());
+
+            // เรียกใช้ฟังก์ชันฝั่ง Google App Script
+            google.script.run
+                .withSuccessHandler(function(response) {
+                    // เปิดเสียง "ติ้ง"
+                    document.getElementById('successSound').play().catch(e => console.log('Audio play error:', e));
+
+                    if (response.success) {
+                        Swal.fire({
+                            title: 'สำเร็จ!',
+                            text: response.message,
+                            icon: 'success',
+                            confirmButtonText: 'ตกลง',
+                            confirmButtonColor: '#ef4444' // สีแดงแบรนด์
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                cancelEditMode(); // รีเซ็ตฟอร์มกลับสู่โหมดเพิ่มข้อมูลปกติ
+                                window.scrollTo(0, 0); // เลื่อนกลับไปด้านบน
+                            }
+                        });
+                    } else {
+                        Swal.fire('เกิดข้อผิดพลาด', response.message, 'error');
+                    }
+                    resetButton(btn, originalBtnHtml);
+                })
+                .withFailureHandler(function(error) {
+                    Swal.fire('ข้อผิดพลาดระบบ', 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้: ' + error.message, 'error');
+                    resetButton(btn, originalBtnHtml);
+                })
+                .processForm(formObj);
+        }
+
+        function resetButton(btn, originalHtml) {
+            btn.innerHTML = originalHtml;
+            btn.disabled = false;
+            btn.classList.remove('opacity-75', 'cursor-not-allowed');
+        }
+
+        // ==========================================
+        // ระบบค้นหาข้อมูลลูกค้า และ แก้ไข
+        // ==========================================
+        let currentSearchResults = [];
+
+        function performSearch() {
+            const searchTerm = document.getElementById('searchInput').value;
+            if (!searchTerm || searchTerm.trim() === '') {
+                Swal.fire('แจ้งเตือน', 'กรุณาพิมพ์คำที่ต้องการค้นหา', 'info');
+                return;
+            }
+
+            const searchBtn = document.getElementById('searchBtn');
+            const originalHtml = searchBtn.innerHTML;
+            searchBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+            searchBtn.disabled = true;
+
+            // เรียกฟังก์ชันค้นหาฝั่งเซิร์ฟเวอร์
+            google.script.run
+                .withSuccessHandler(function(results) {
+                    searchBtn.innerHTML = originalHtml;
+                    searchBtn.disabled = false;
+                    displaySearchResults(results);
+                })
+                .withFailureHandler(function(error) {
+                    searchBtn.innerHTML = originalHtml;
+                    searchBtn.disabled = false;
+                    Swal.fire('ข้อผิดพลาด', 'ไม่สามารถค้นหาข้อมูลได้: ' + error.message, 'error');
+                })
+                .searchCustomers(searchTerm);
+        }
+
+        function displaySearchResults(results) {
+            const resultArea = document.getElementById('searchResultsArea');
+            const resultBody = document.getElementById('searchResultsBody');
+            
+            resultBody.innerHTML = ''; // ล้างข้อมูลเก่า
+            currentSearchResults = results; // เก็บข้อมูลผลการค้นหา
+
+            if (results && results.error) {
+                Swal.fire('ข้อผิดพลาด', results.error, 'error');
+                return;
+            }
+
+            if (!results || results.length === 0) {
+                // เปลี่ยน colspan เป็น 6 เพราะมี 6 คอลัมน์แล้ว
+                resultBody.innerHTML = '<tr><td colspan="6" class="px-4 py-4 text-center text-gray-500">ไม่พบข้อมูลที่ตรงกับคำค้นหา</td></tr>';
+            } else {
+                results.forEach((item, index) => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'border-b hover:bg-gray-50 transition-colors';
+                    tr.innerHTML = `
+                        <td class="px-4 py-3 font-medium text-gray-900">${item.id}</td>
+                        <td class="px-4 py-3">${item.fname} <span class="text-xs text-gray-400">(${item.type})</span></td>
+                        <td class="px-4 py-3">${item.lname}</td>
+                        <td class="px-4 py-3">${item.phone}</td>
+                        <td class="px-4 py-3 text-xs text-gray-500 truncate max-w-xs" title="${item.address}">${item.address}</td>
+                        <td class="px-4 py-3 text-center">
+                            <button type="button" onclick="loadDataToForm(${index})" class="text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-3 py-1 rounded-md text-xs font-medium border border-blue-200 transition-colors shadow-sm">
+                                <i class="fa-solid fa-edit mr-1"></i> แก้ไข
+                            </button>
+                        </td>
+                    `;
+                    resultBody.appendChild(tr);
+                });
+            }
+
+            resultArea.classList.remove('hidden');
+        }
+
+        function closeSearch() {
+            document.getElementById('searchResultsArea').classList.add('hidden');
+            document.getElementById('searchInput').value = '';
+        }
+
+        // ฟังก์ชันดึงข้อมูลมาแสดงที่ฟอร์มเพื่อแก้ไข
+        function loadDataToForm(index) {
+            const data = currentSearchResults[index];
+            if(!data) return;
+
+            // ตั้งค่าฟิลด์ซ่อนเพื่อเข้าสู่โหมดแก้ไข
+            document.getElementById('formAction').value = 'edit';
+            document.getElementById('rowNumber').value = data.row;
+
+            // กำหนดค่าลงในฟอร์มทั่วไป
+            document.querySelector('[name="customerId"]').value = data.id;
+            document.querySelector('[name="customerType"]').value = data.type;
+            document.querySelector('[name="prefix"]').value = data.prefix || 'คุณ';
+            document.querySelector('[name="firstName"]').value = data.fname;
+            document.querySelector('[name="lastName"]').value = data.lname;
+            document.querySelector('[name="phone"]').value = data.phone;
+            document.querySelector('[name="email"]').value = data.email || '';
+            document.querySelector('[name="mapLink"]').value = data.mapLink || '';
+            document.querySelector('[name="notes"]').value = data.notes || '';
+
+            // กำหนดค่าข้อมูลที่อยู่
+            document.querySelector('[name="houseNo"]').value = data.houseNo || '';
+            document.querySelector('[name="building"]').value = data.building || '';
+            document.querySelector('[name="soi"]').value = data.soi || '';
+            document.querySelector('[name="road"]').value = data.road || '';
+
+            // จัดการ Dropdown และรหัสไปรษณีย์
+            if(data.province) {
+                document.getElementById('province').value = data.province;
+                updateDistricts(); // อัปเดตอำเภอตามจังหวัด
+                if(data.district) {
+                    document.getElementById('district').value = data.district;
+                    updateSubdistricts(); // อัปเดตตำบลตามอำเภอ
+                    if(data.subdistrict) {
+                        document.getElementById('subdistrict').value = data.subdistrict;
+                    }
+                }
+            }
+            // ใส่รหัสไปรษณีย์
+            document.getElementById('zipcode').value = data.zipcode || '';
+
+            // ปรับเปลี่ยน UI ให้เป็นโหมดแก้ไข
+            document.getElementById('formTitle').innerHTML = '<i class="fa-solid fa-user-pen mr-2 text-yellow-600"></i> แก้ไขข้อมูลลูกค้าเดิม';
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.innerHTML = '<i class="fa-solid fa-save mr-2"></i> บันทึกการแก้ไข';
+            submitBtn.classList.replace('bg-brand-600', 'bg-yellow-600');
+            submitBtn.classList.replace('hover:bg-brand-700', 'hover:bg-yellow-700');
+
+            // ซ่อนปุ่มล้างข้อมูลปกติ และเพิ่มปุ่มยกเลิกการแก้ไข
+            const resetBtn = document.querySelector('button[type="reset"]');
+            resetBtn.style.display = 'none';
+
+            let cancelBtn = document.getElementById('cancelEditBtn');
+            if(!cancelBtn) {
+                cancelBtn = document.createElement('button');
+                cancelBtn.type = 'button';
+                cancelBtn.id = 'cancelEditBtn';
+                cancelBtn.className = 'px-6 py-2 border border-red-300 text-red-600 rounded-lg hover:bg-red-50 mr-3 font-medium transition-colors';
+                cancelBtn.innerHTML = '<i class="fa-solid fa-times mr-2"></i> ยกเลิกการแก้ไข';
+                cancelBtn.onclick = cancelEditMode;
+                resetBtn.parentNode.insertBefore(cancelBtn, resetBtn);
+            }
+
+            closeSearch();
+            window.scrollTo({ top: 0, behavior: 'smooth' }); // เลื่อนขึ้นบนสุด
+        }
+
+        // ฟังก์ชันยกเลิกโหมดแก้ไข (เคลียร์ฟอร์มกลับไปโหมดเพิ่ม)
+        function cancelEditMode() {
+            document.getElementById('customerForm').reset();
+            document.getElementById('formAction').value = 'add';
+            document.getElementById('rowNumber').value = '';
+            
+            initProvinces(); // รีเซ็ตจังหวัดกลับเป็นนราธิวาส
+
+            // คืนค่า UI เดิม
+            document.getElementById('formTitle').innerHTML = '<i class="fa-solid fa-user-plus mr-2 text-brand-600"></i> ฟอร์มเพิ่มข้อมูลลูกค้าใหม่';
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.innerHTML = '<i class="fa-solid fa-save mr-2"></i> บันทึกข้อมูล';
+            submitBtn.classList.replace('bg-yellow-600', 'bg-brand-600');
+            submitBtn.classList.replace('hover:bg-yellow-700', 'hover:bg-brand-700');
+
+            const cancelBtn = document.getElementById('cancelEditBtn');
+            if(cancelBtn) cancelBtn.remove();
+            
+            const resetBtn = document.querySelector('button[type="reset"]');
+            resetBtn.style.display = 'inline-block';
+        }
+
+        // ==========================================
+        // ระบบแก้ไขข้อความวิ่ง (Admin)
+        // ==========================================
+        const ADMIN_PASSWORD = '96000'; // สามารถเปลี่ยนรหัสผ่านได้ที่นี่
+
+        // โหลดข้อความวิ่งที่เคยบันทึกไว้เมื่อเปิดหน้าเว็บ
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedMarquee = localStorage.getItem('customMarqueeText');
+            if (savedMarquee) {
+                document.getElementById('marqueeText').innerHTML = `<i class="fa-solid fa-bullhorn text-yellow-300 mr-2"></i> ${savedMarquee}`;
+            }
+        });
+
+        // ฟังก์ชันเมื่อกดปุ่มฟันเฟือง
+        async function editMarquee() {
+            // 1. ถามรหัสผ่าน
+            const { value: password } = await Swal.fire({
+                title: 'ยืนยันตัวตนผู้ดูแลระบบ',
+                input: 'password',
+                inputLabel: 'กรุณาใส่รหัสผ่านเพื่อแก้ไขข้อความ',
+                inputPlaceholder: 'รหัสผ่าน',
+                confirmButtonColor: '#ef4444',
+                showCancelButton: true,
+                cancelButtonText: 'ยกเลิก',
+                confirmButtonText: 'ตกลง'
+            });
+
+            if (password) {
+                // 2. ตรวจสอบรหัสผ่าน
+                if (password === ADMIN_PASSWORD) {
+                    // ดึงข้อความปัจจุบันมาแสดงเป็นค่าเริ่มต้น
+                    let currentText = localStorage.getItem('customMarqueeText') || 'ยินดีต้อนรับสู่ระบบบันทึกข้อมูลลูกค้า Airfriend Service Narathiwat | กรุณาตรวจสอบข้อมูลและที่อยู่ให้ถูกต้องครบถ้วนก่อนทำการบันทึกทุกครั้ง เพื่อความรวดเร็วในการให้บริการ | มั่นใจ ปลอดภัย บริการประทับใจ';
+
+                    // 3. แสดงฟอร์มแก้ไขข้อความ
+                    const { value: newText } = await Swal.fire({
+                        title: 'แก้ไขข้อความวิ่ง',
+                        input: 'textarea',
+                        inputLabel: 'พิมพ์ข้อความที่ต้องการแสดง',
+                        inputValue: currentText,
+                        showCancelButton: true,
+                        confirmButtonColor: '#ef4444',
+                        cancelButtonText: 'ยกเลิก',
+                        confirmButtonText: 'บันทึก'
+                    });
+
+                    if (newText && newText.trim() !== '') {
+                        // อัปเดตหน้าจอทันที
+                        document.getElementById('marqueeText').innerHTML = `<i class="fa-solid fa-bullhorn text-yellow-300 mr-2"></i> ${newText.trim()}`;
+                        // บันทึกลง Local Storage เพื่อให้เบราว์เซอร์จดจำค่าไว้
+                        localStorage.setItem('customMarqueeText', newText.trim());
+                        
+                        Swal.fire({
+                            title: 'บันทึกสำเร็จ!',
+                            text: 'แก้ไขข้อความวิ่งเรียบร้อยแล้ว',
+                            icon: 'success',
+                            confirmButtonColor: '#ef4444'
+                        });
+                    }
+                } else {
+                    // ถ้ารหัสผ่านผิด
+                    Swal.fire({
+                        title: 'รหัสผ่านไม่ถูกต้อง!',
+                        text: 'คุณไม่มีสิทธิ์แก้ไขข้อความนี้',
+                        icon: 'error',
+                        confirmButtonColor: '#ef4444'
+                    });
+                }
+            }
+        }
+    </script>
 </body>
 </html>
